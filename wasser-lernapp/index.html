@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wasser – Lern-App (HSU 4. Klasse)</title>
+<style>
+  :root{--blue:#1e6fd9;--blue-d:#134b9a;--blue-l:#e6f0ff;--green:#1f9d55;--green-l:#e1f6ea;--red:#d64545;--red-l:#fde8e8;--ink:#1d2a3a;--mute:#5d6b7c;--card:#fff;--bg:#eef6ff}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:linear-gradient(180deg,#d9ecff,#f4faff 40%);color:var(--ink);min-height:100vh;font-size:18px}
+  .wrap{max-width:760px;margin:0 auto;padding:16px 16px 60px}
+  header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  header h1{font-size:1.35rem;margin:0;flex:1;color:var(--blue-d)}
+  .home-btn{background:#fff;border:2px solid var(--blue);color:var(--blue);border-radius:12px;padding:8px 12px;font-size:1rem;cursor:pointer;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .tile{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 3px 10px rgba(30,111,217,.15);cursor:pointer;border:3px solid transparent;text-align:left;font:inherit;color:inherit}
+  .tile:hover,.tile:focus-visible{border-color:var(--blue);outline:none}
+  .tile .em{font-size:2.2rem;display:block}
+  .tile b{display:block;margin-top:4px}
+  .tile small{color:var(--mute);display:block;margin-top:4px}
+  .stars{color:#f5a623;letter-spacing:2px;min-height:1.2em}
+  .panel{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 3px 10px rgba(30,111,217,.15);margin-bottom:14px}
+  h2{margin:.2em 0 .6em;color:var(--blue-d);font-size:1.3rem}
+  .btn{background:var(--blue);color:#fff;border:0;border-radius:14px;padding:12px 18px;font-size:1.05rem;font-weight:600;cursor:pointer;margin:4px 6px 4px 0}
+  .btn:hover{background:var(--blue-d)}
+  .btn.sec{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .bar{height:10px;background:#cfe3fb;border-radius:8px;overflow:hidden;margin-bottom:12px}
+  .bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
+  .q{font-size:1.2rem;font-weight:600;margin:6px 0 14px}
+  .opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid #b9d3f5;border-radius:14px;padding:12px 14px;margin:8px 0;font:inherit;cursor:pointer;color:inherit}
+  .opt:hover:not(:disabled){background:var(--blue-l)}
+  .opt.ok{background:var(--green-l);border-color:var(--green)}
+  .opt.bad{background:var(--red-l);border-color:var(--red)}
+  .opt:disabled{cursor:default}
+  .fb{margin-top:12px;padding:12px 14px;border-radius:14px;font-size:1rem}
+  .fb.ok{background:var(--green-l);color:#14693a}
+  .fb.bad{background:var(--red-l);color:#8f2424}
+  .flip{perspective:900px;height:220px;margin:10px 0;cursor:pointer}
+  .flip .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+  .flip.on .in{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;font-size:1.25rem;font-weight:600;box-shadow:0 3px 10px rgba(30,111,217,.2)}
+  .face.f{background:#fff;color:var(--blue-d);border:3px solid var(--blue)}
+  .face.b{background:var(--blue);color:#fff;transform:rotateY(180deg);font-weight:500}
+  .hint{color:var(--mute);font-size:.9rem;text-align:center}
+  .chip{background:#fff;border:2px solid #b9d3f5;border-radius:12px;padding:9px 12px;font:inherit;font-size:.98rem;cursor:pointer;color:inherit}
+  .chip.sel{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .chip.ok{background:var(--green-l);border-color:var(--green);color:inherit}
+  .chip.bad{background:var(--red-l);border-color:var(--red);color:inherit}
+  .mrow{padding:10px 0;border-bottom:1px dashed #cfe0f6}
+  .mrow:last-of-type{border:0}
+  .mrow .l{font-weight:700;margin-bottom:6px}
+  .seq{list-style:none;padding:0;margin:8px 0}
+  .seq li{background:var(--green-l);border:2px solid var(--green);border-radius:12px;padding:8px 12px;margin:6px 0}
+  .seq li span{font-weight:700;margin-right:8px;color:var(--green)}
+  .shake{animation:sh .35s}
+  @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .big{font-size:3rem;text-align:center;margin:6px 0}
+  ul.wrong{padding-left:20px}
+  .sum li{margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1 id="ttl">💧 Wasser – Lern-App</h1><button class="home-btn" id="homeBtn" style="display:none">⌂ Start</button></header>
+  <main id="app"></main>
+</div>
+
+<script>
+/* ============ INHALT ============ */
+const TOPICS = [
+{
+ id:'zustand', name:'Zustandsformen des Wassers', em:'🧊',
+ cards:[
+  ['Welche 3 Zustandsformen (Aggregatzustände) hat Wasser?','fest (Eis), flüssig (Wasser) und gasförmig (Wasserdampf).'],
+  ['Wann ist Wasser fest?','Ab 0 °C oder weniger wird Wasser zu Eis (Gefrierpunkt).'],
+  ['Wann ist Wasser flüssig?','Zwischen 0 °C und 100 °C ist das Wasser flüssig.'],
+  ['Wann ist Wasser gasförmig?','Ab 100 °C wird Wasser zu Wasserdampf (Siedepunkt).'],
+  ['Fest → flüssig','Schmelzen (auch: tauen)'],
+  ['Flüssig → fest','Gefrieren'],
+  ['Flüssig → gasförmig','Verdampfen (oder verdunsten)'],
+  ['Gasförmig → flüssig','Kondensieren'],
+  ['Wie sehen die Teilchen im Eis aus?','Die Teilchen sitzen eng und geordnet wie ein Gitter und halten fest zusammen.'],
+  ['Wie sehen die Teilchen im flüssigen Wasser aus?','Die Teilchen liegen nah beieinander, sind aber locker verbunden und beweglich.'],
+  ['Wie sehen die Teilchen im Wasserdampf aus?','Die Teilchen sind weit voneinander entfernt und fliegen frei umher.']
+ ],
+ qs:[
+  {t:'mc',q:'Wie heißt der feste Zustand von Wasser?',o:['Eis','Wasserdampf','Nebel'],a:0,e:'Fest = Eis.'},
+  {t:'mc',q:'Bei welcher Temperatur gefriert Wasser (Gefrierpunkt)?',o:['bei 100 °C','bei 0 °C','bei 50 °C'],a:1,e:'Ab 0 °C oder weniger wird Wasser zu Eis.'},
+  {t:'mc',q:'Wie heißt der Siedepunkt von Wasser?',o:['0 °C','37 °C','100 °C'],a:2,e:'Ab 100 °C wird Wasser zu Wasserdampf.'},
+  {t:'mc',q:'Zwischen 0 °C und 100 °C ist Wasser …',o:['fest','flüssig','gasförmig'],a:1,e:'In diesem Bereich ist das Wasser flüssig.'},
+  {t:'mc',q:'Eis wird zu Wasser. Wie nennt man das?',o:['Gefrieren','Kondensieren','Schmelzen (tauen)'],a:2,e:'Fest → flüssig heißt Schmelzen oder Tauen.'},
+  {t:'mc',q:'Wasserdampf kühlt ab und wird wieder zu Wassertröpfchen. Das nennt man …',o:['Kondensieren','Verdampfen','Gefrieren'],a:0,e:'Gasförmig → flüssig = Kondensieren.'},
+  {t:'match',q:'Ordne den Übergang zu:',pairs:[['Schmelzen','fest → flüssig'],['Gefrieren','flüssig → fest'],['Verdampfen','flüssig → gasförmig'],['Kondensieren','gasförmig → flüssig']]},
+  {t:'match',q:'Welches Beispiel passt zu welchem Zustand?',pairs:[['Eis','Schnee / Gefrierfach'],['Wasser','Trinken / Duschen / Regen'],['Wasserdampf','Dampf beim Kochen']]},
+  {t:'mc',q:'Bei welchem Zustand sind die Teilchen weit auseinander und frei beweglich?',o:['fest','flüssig','gasförmig'],a:2,e:'Im Gas fliegen die Teilchen weit verteilt umher.'},
+  {t:'mc',q:'Wie sind die Teilchen im Eis angeordnet?',o:['wie ein festes Gitter, eng zusammen','völlig durcheinander und weit weg','sie gibt es nicht'],a:0,e:'Im festen Zustand sitzen die Teilchen geordnet und dicht.'}
+ ]
+},
+{
+ id:'nieder', name:'Niederschlagsarten', em:'🌧️',
+ cards:[
+  ['Nebel','Wasser verdunstet, die Wasserteilchen können nicht höher steigen und verdichten sich in der Luft über dem Erdboden. (gasförmig)'],
+  ['Tau','Die Luft kühlt über Nacht ab. Die Wasserteilchen verdichten sich und setzen sich als Tröpfchen auf Gräsern und Blättern ab. (flüssig)'],
+  ['Regen','Viele Wasserteilchen kommen in einer Wolke zusammen und verdichten sich zu Tröpfchen. Sie werden größer und schwerer, bis sie herabfallen. (flüssig)'],
+  ['Schnee','Eine Wolke gelangt in sehr kalte Luftschichten, die Wasserteilchen gefrieren zu Eiskristallen. Sind auch die unteren Schichten kalt, fallen die Kristalle herab. (fest)'],
+  ['Hagel','Wassertropfen gefrieren in sehr kalten Luftschichten. Sie fallen so schnell, dass sie nicht auftauen. Je länger sie fallen, desto größer werden die Körner. (fest)'],
+  ['Raureif','Wassertröpfchen liegen auf Gräsern und Blättern. Nachts und morgens ist es sehr kalt, die Tröpfchen gefrieren zu Eiskristallen. (fest)']
+ ],
+ qs:[
+  {t:'match',q:'Welchen Aggregatzustand hat der Niederschlag?',pairs:[['Nebel','gasförmig'],['Tau','flüssig'],['Regen','flüssig'],['Schnee','fest'],['Hagel','fest'],['Raureif','fest']]},
+  {t:'mc',q:'Wie entsteht Tau?',o:['Die Luft kühlt über Nacht ab und Wasserteilchen setzen sich als Tröpfchen auf Gräsern ab.','Wassertropfen gefrieren in sehr kalten Luftschichten.','Eine Wolke wird zu schwer.'],a:0,e:'Tau entsteht, wenn die Luft nachts abkühlt.'},
+  {t:'mc',q:'Wie entsteht Schnee?',o:['Tröpfchen setzen sich auf Blättern ab.','Die Wasserteilchen in einer Wolke gefrieren zu Eiskristallen.','Wasser verdunstet am Boden.'],a:1,e:'In sehr kalten Luftschichten gefrieren die Teilchen zu Eiskristallen.'},
+  {t:'mc',q:'Warum werden Hagelkörner größer?',o:['Je länger sie fallen, desto größer werden sie.','Weil sie auftauen.','Weil sie ganz langsam fallen.'],a:0,e:'Hagel fällt schnell, taut nicht auf und wird beim Fallen größer.'},
+  {t:'mc',q:'Wann entsteht Raureif?',o:['Wenn es warm und sonnig ist','Wenn es nachts und morgens sehr kalt ist und Tröpfchen gefrieren','Wenn Wolken zu schwer werden'],a:1,e:'Die Wassertröpfchen gefrieren zu Eiskristallen.'},
+  {t:'mc',q:'Was passiert beim Regen in der Wolke?',o:['Die Tröpfchen werden größer und schwerer, bis sie herabfallen.','Die Tröpfchen werden zu Eis.','Die Tröpfchen verschwinden.'],a:0,e:'Zu schwere Tröpfchen fallen als Regen zur Erde.'},
+  {t:'mc',q:'Welcher Niederschlag ist gasförmig (laut Heft)?',o:['Hagel','Nebel','Tau'],a:1,e:'Nebel: Wasserteilchen verdichten sich in der Luft über dem Boden.'}
+ ]
+},
+{
+ id:'kreislauf', name:'Der Wasserkreislauf', em:'☀️',
+ cards:[
+  ['1 – Sonne','Die Wärme der Sonne erhitzt das Wasser. Es verdunstet und steigt als warmer Wasserdampf in den Himmel.'],
+  ['2 – Abkühlen','Im Himmel ist es kälter, der Wasserdampf kühlt ab. Es entstehen kleine Wassertropfen.'],
+  ['3 – Wolken','Aus den vielen kleinen Wassertropfen entstehen im Laufe der Zeit immer mehr Wolken.'],
+  ['4 – Niederschlag','Sind die Wolken voll mit Wassertropfen, werden sie schwer und es entsteht Niederschlag (Regen, Schnee, Hagel).'],
+  ['5 – Zurück zur Erde','Das Wasser fällt wieder auf die Erde oder in ein Gewässer. Dann geht der Kreislauf von vorne los.']
+ ],
+ qs:[
+  {t:'order',q:'Bringe den Wasserkreislauf in die richtige Reihenfolge (tippe nacheinander):',items:['Sonne erhitzt das Wasser, es verdunstet und steigt als Wasserdampf auf','Im Himmel kühlt der Wasserdampf ab, es entstehen kleine Wassertropfen','Aus den Tropfen entstehen immer mehr Wolken','Die Wolken werden schwer, es entsteht Niederschlag','Das Wasser fällt auf die Erde oder in ein Gewässer']},
+  {t:'mc',q:'Was erhitzt das Wasser und setzt den Kreislauf in Gang?',o:['der Mond','die Wärme der Sonne','der Wind'],a:1,e:'Die Wärme der Sonne lässt das Wasser verdunsten.'},
+  {t:'mc',q:'Warum entstehen oben im Himmel Wassertropfen?',o:['Weil es dort kälter ist und der Wasserdampf abkühlt.','Weil es dort heiß ist.','Weil Vögel dort fliegen.'],a:0,e:'Abkühlender Wasserdampf kondensiert zu Tropfen.'},
+  {t:'mc',q:'Wann entsteht Niederschlag?',o:['Wenn die Wolken leer sind','Wenn die Wolken voll Wassertropfen und schwer sind','Wenn die Sonne scheint'],a:1,e:'Zu schwere Wolken lassen Regen, Schnee oder Hagel fallen.'},
+  {t:'mc',q:'Welche Niederschläge nennt das Heft im Wasserkreislauf?',o:['Regen, Schnee, Hagel','Nebel, Tau, Wind','Sturm, Blitz, Donner'],a:0,e:'Regen, Schnee und Hagel.'},
+  {t:'mc',q:'Als was steigt das Wasser in den Himmel?',o:['als Eis','als Wasserdampf','als Regen'],a:1,e:'Es verdunstet und steigt als warmer Wasserdampf auf.'},
+  {t:'mc',q:'Was passiert, nachdem das Wasser wieder auf der Erde ist?',o:['Der Kreislauf geht von vorne los.','Das Wasser ist für immer weg.','Es wird zu Sand.'],a:0,e:'Deshalb heißt es Wasserkreislauf!'}
+ ]
+},
+{
+ id:'grund', name:'Gefahren für das Grundwasser', em:'⚠️',
+ cards:[
+  ['Schadstoffe in der Luft','Bäume filtern Schadstoffe aus der Luft. Straßenverkehr, Heizungen und Industrie stoßen sie aus. Der Regen spült sie ab und in den Boden und ins Grundwasser.'],
+  ['Wilde Müllkippen','Alte, schlecht abgedichtete Mülldeponien und „wilde“ Müllkippen: Durch das Sickerwasser werden Schadstoffe aus dem Abfall gelöst und gelangen ins Grundwasser.'],
+  ['Sand- und Kiesabbau','Beim Abbau werden schützende Bodenschichten über dem Grundwasser abgetragen. Durch Baggerseen können Schadstoffe leicht absickern.'],
+  ['Dünger und Pflanzenschutzmittel','Zu viel Dünger und Pflanzenschutzmittel versickern im Boden und verschmutzen das Grundwasser.'],
+  ['Straßenverkehr und Unfälle','Reifenabrieb, Öl und Benzin werden vom Regen ins Grundwasser gespült. Bei Unfällen mit Lastern können Benzin, Öl oder Chemikalien versickern.'],
+  ['Abwasserkanäle','Aus undichten Rohren unter den Straßen kann Abwasser in den Boden einsickern.'],
+  ['Haushalt und Garten','Lacke, Farben und Lösungsmittel dürfen nicht in den Abfluss oder die Toilette. Sie müssen als Sondermüll entsorgt werden.']
+ ],
+ qs:[
+  {t:'match',q:'Ordne die Gefahr der richtigen Ursache zu:',pairs:[['Wilde Müllkippen','Sickerwasser löst Schadstoffe aus dem Abfall'],['Sand- und Kiesabbau','Schützende Bodenschichten werden abgetragen'],['Dünger','Zu viel versickert im Boden'],['Abwasserkanäle','Undichte Rohre unter den Straßen']]},
+  {t:'mc',q:'Was filtern Bäume aus der Luft?',o:['Sauerstoff','Schadstoffe','Wasser'],a:1,e:'Deshalb sind Wälder besonders gefährdet.'},
+  {t:'mc',q:'Wer stößt Schadstoffe in die Luft aus?',o:['Straßenverkehr, Heizungen und Industrie','Wolken und Wind','Fische und Frösche'],a:0,e:'Der Regen spült die Schadstoffe dann in den Boden.'},
+  {t:'mc',q:'Wie kommen Reifenabrieb, Öl und Benzin von der Straße ins Grundwasser?',o:['Der Regen spült sie hinein.','Der Wind weht sie hinein.','Gar nicht.'],a:0,e:'Auch Autoabgase werden vom Regen aus der Luft gewaschen.'},
+  {t:'mc',q:'Wohin gehören Lacke, Farben und Lösungsmittel?',o:['in den Abfluss','in die Toilette','zum Sondermüll'],a:2,e:'Sie dürfen nicht ins Abwasser oder direkt in den Boden gelangen.'},
+  {t:'mc',q:'Warum sind alte, schlecht abgedichtete Mülldeponien gefährlich?',o:['Sie riechen komisch.','Sickerwasser löst Schadstoffe, die ins Grundwasser gelangen.','Sie sind zu laut.'],a:1,e:'Das ist eine große Gefahr für die menschliche Gesundheit.'},
+  {t:'mc',q:'Was kann durch Baggerseen beim Sand- und Kiesabbau passieren?',o:['Schadstoffe sickern leicht ins Grundwasser.','Das Grundwasser wird sauberer.','Nichts.'],a:0,e:'Die schützenden Schichten fehlen.'}
+ ]
+},
+{
+ id:'klaer', name:'Die Kläranlage', em:'🏭',
+ cards:[
+  ['1 Rechen','Feste Abfälle werden mithilfe eines Rechens aus Metallstäben herausgeholt.'],
+  ['2 Sandfang','Schwere Stoffe wie Sand und Split sinken zu Boden und werden abgesaugt.'],
+  ['3 Vorklärbecken','Toilettenpapierreste und Fäkalien setzen sich ab. Leichte Stoffe wie Öl steigen auf und werden entfernt.'],
+  ['4 Belebungsbecken','Bakterien und kleine Tierchen werden gezüchtet und vermehren sich. Sie nehmen den Schmutz aus dem Wasser auf.'],
+  ['5 Nachklärbecken','Der Faulschlamm aus Bakterien und kleinen Tierchen sinkt zu Boden und wird abgesaugt.'],
+  ['6 Einleitung in ein Gewässer','Das geklärte Wasser wird nun in einen Bach oder Fluss eingeleitet. (Zum Trinken oder Baden ist es nicht geeignet.)'],
+  ['7 Faulturm','Der Faulschlamm wird gesammelt. Daraus kann Biogas gewonnen werden, danach werden die Schlammreste entsorgt.']
+ ],
+ qs:[
+  {t:'order',q:'Bringe die Stationen der Kläranlage in die richtige Reihenfolge:',items:['Rechen','Sandfang','Vorklärbecken','Belebungsbecken','Nachklärbecken','Einleitung in ein Gewässer']},
+  {t:'match',q:'Was passiert an welcher Station?',pairs:[['Rechen','Feste Abfälle werden herausgeholt'],['Sandfang','Sand und Split sinken zu Boden'],['Vorklärbecken','Fäkalien sinken, Öl steigt auf'],['Belebungsbecken','Bakterien nehmen Schmutz auf'],['Nachklärbecken','Faulschlamm sinkt ab'],['Faulturm','Biogas wird gewonnen']]},
+  {t:'mc',q:'Woraus besteht der Rechen?',o:['aus Metallstäben','aus Holz','aus Sand'],a:0,e:'Damit werden feste Abfälle herausgeholt.'},
+  {t:'mc',q:'Was machen die Bakterien im Belebungsbecken?',o:['Sie färben das Wasser.','Sie nehmen den Schmutz aus dem Wasser auf.','Sie wärmen das Wasser.'],a:1,e:'Bakterien und kleine Tierchen vermehren sich und „fressen“ den Schmutz.'},
+  {t:'mc',q:'Was kann aus dem Faulschlamm im Faulturm gewonnen werden?',o:['Trinkwasser','Biogas','Salz'],a:1,e:'Danach werden die Schlammreste entsorgt.'},
+  {t:'mc',q:'Ist das geklärte Wasser aus der Kläranlage zum Trinken geeignet?',o:['Ja, immer','Nein, nicht zum Trinken oder Baden','Nur im Winter'],a:1,e:'Es wird in einen Bach oder Fluss eingeleitet.'},
+  {t:'mc',q:'Was passiert mit Öl im Vorklärbecken?',o:['Es steigt auf und wird entfernt.','Es sinkt zu Boden.','Es wird zu Eis.'],a:0,e:'Leichte Stoffe steigen auf und werden abgeschöpft.'}
+ ]
+},
+{
+ id:'sparen', name:'Wasser ist kostbar', em:'🚰',
+ cards:[
+  ['Zähneputzen','Lass das Wasser beim Zähneputzen nicht laufen.'],
+  ['Baden oder Duschen?','Dusche öfter, anstatt zu baden.'],
+  ['Wasserhahn','Drehe den Wasserhahn gut zu.'],
+  ['Geschirr spülen','Benutze beim Spülen den Stöpsel.'],
+  ['Spülmaschine','Befülle die Spülmaschine ganz, bevor du sie einschaltest.']
+ ],
+ qs:[
+  {t:'mc',q:'Was sollst du beim Zähneputzen tun?',o:['Das Wasser laufen lassen','Das Wasser nicht laufen lassen','Zweimal duschen'],a:1,e:'So sparst du viel Wasser.'},
+  {t:'mc',q:'Was spart mehr Wasser?',o:['Öfter duschen statt baden','Öfter baden statt duschen','Beides gleich viel'],a:0,e:'Eine Badewanne braucht viel mehr Wasser als eine Dusche.'},
+  {t:'mc',q:'Was sollst du beim Spülen von Hand benutzen?',o:['den Stöpsel','den Schlauch','den Eimer auf dem Kopf'],a:0,e:'Mit Stöpsel läuft nicht ständig frisches Wasser.'},
+  {t:'mc',q:'Wann schaltest du die Spülmaschine am besten ein?',o:['Sobald eine Tasse drin ist','Wenn sie ganz voll ist','Nie'],a:1,e:'Befülle sie ganz, bevor du sie einschaltest.'},
+  {t:'mc',q:'Welcher Tipp zum Wassersparen ist FALSCH?',o:['Wasserhahn gut zudrehen','Beim Zähneputzen das Wasser laufen lassen','Die Spülmaschine ganz befüllen'],a:1,e:'Das Wasser sollte beim Zähneputzen aus sein.'}
+ ]
+},
+{
+ id:'virtuell', name:'Virtuelles Wasser', em:'🥛',
+ cards:[
+  ['Was ist virtuelles Wasser?','Die gesamte Menge an Wasser, die für die Herstellung eines Produkts gebraucht wird.'],
+  ['Direkt','Beim Duschen oder Zähneputzen benutzen wir Wasser direkt.'],
+  ['Indirekt','Wir brauchen auch Wasser, um Lebensmittel anzubauen oder Kleidung herzustellen. Dieses Wasser benutzen wir indirekt.'],
+  ['Ein Glas Milch','braucht 200 l Wasser: 170 l für das Futter der Kuh, 16 l als Trinkwasser für die Kuh, 14 l zum Melken und Reinigen der Maschinen.']
+ ],
+ qs:[
+  {t:'mc',q:'Was bedeutet „virtuelles Wasser“?',o:['Wasser aus dem Computer','Die gesamte Wassermenge, die für die Herstellung eines Produkts gebraucht wird','Wasser, das man trinken kann'],a:1,e:'Es ist das „versteckte“ Wasser im Alltag.'},
+  {t:'mc',q:'Duschen und Zähneputzen: Wasser benutzen wir …',o:['direkt','indirekt','gar nicht'],a:0,e:'Hier fließt das Wasser unmittelbar aus dem Hahn.'},
+  {t:'mc',q:'Wasser für den Anbau von Lebensmitteln oder die Herstellung von Kleidung benutzen wir …',o:['direkt','indirekt','gar nicht'],a:1,e:'Dieses Wasser steckt „versteckt“ im Produkt.'},
+  {t:'mc',q:'Wie viel Wasser braucht ein Glas Milch?',o:['20 l','200 l','2 000 l'],a:1,e:'170 l + 16 l + 14 l = 200 l'},
+  {t:'match',q:'Wofür wird das Wasser für ein Glas Milch gebraucht?',pairs:[['170 l','Futter für die Kuh'],['16 l','Trinkwasser für die Kuh'],['14 l','Melken und Reinigen der Maschinen']]},
+  {t:'mc',q:'Welcher Teil braucht am meisten Wasser bei der Milch?',o:['Das Futter für die Kuh','Das Trinkwasser der Kuh','Das Reinigen der Maschinen'],a:0,e:'170 von 200 Litern!'}
+ ]
+}
+];
+
+/* ============ HILFSFUNKTIONEN ============ */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let store = {};
+try { store = JSON.parse(localStorage.getItem('wasser-app') || '{}'); } catch(e) {}
+const save = () => { try { localStorage.setItem('wasser-app', JSON.stringify(store)); } catch(e) {} };
+const starsFor = p => p >= .9 ? 3 : p >= .7 ? 2 : p >= .4 ? 1 : 0;
+const starStr = n => '★'.repeat(n) + '☆'.repeat(3-n);
+
+$('#homeBtn').onclick = () => home();
+
+/* ============ ANSICHTEN ============ */
+function home(){
+  $('#homeBtn').style.display = 'none';
+  const allBest = store['all'];
+  app.innerHTML = `
+    <div class="panel"><h2>Hallo! Was möchtest du tun?</h2>
+      <p style="margin:0">Thema: <b>Wasser</b> (HSU, 4. Klasse). Wähle ein Thema zum Lernen mit Karteikarten oder teste dein Wissen im Quiz.</p>
+      <div class="row"><button class="btn" id="mix">🎯 Gemischtes Quiz (12 Fragen)</button>
+      <span class="stars" style="align-self:center">${allBest!=null?starStr(allBest):''}</span></div></div>
+    <div class="grid">${TOPICS.map(t => `
+      <button class="tile" data-id="${t.id}"><span class="em">${t.em}</span><b>${esc(t.name)}</b>
+      <small>${t.cards.length} Karten · ${t.qs.length} Fragen</small>
+      <span class="stars">${store[t.id]!=null?starStr(store[t.id]):'☆☆☆'}</span></button>`).join('')}</div>`;
+  $('#mix').onclick = () => {
+    const pool = shuffle(TOPICS.flatMap(t => t.qs)).slice(0,12);
+    quiz(pool, 'Gemischtes Quiz', 'all');
+  };
+  app.querySelectorAll('.tile').forEach(b => b.onclick = () => topic(b.dataset.id));
+}
+
+function topic(id){
+  const t = TOPICS.find(x => x.id === id);
+  $('#homeBtn').style.display = '';
+  app.innerHTML = `<div class="panel"><h2>${t.em} ${esc(t.name)}</h2>
+    <button class="btn" id="learn">📖 Lernen (Karteikarten)</button>
+    <button class="btn" id="test">✏️ Quiz starten</button></div>
+    <div class="panel"><h2 style="font-size:1.05rem">Das Wichtigste auf einen Blick</h2><ul class="sum">
+    ${t.cards.map(c => `<li><b>${esc(c[0])}:</b> ${esc(c[1])}</li>`).join('')}</ul></div>`;
+  $('#learn').onclick = () => cards(t);
+  $('#test').onclick = () => quiz(shuffle(t.qs), t.name, t.id);
+}
+
+function cards(t){
+  let order = shuffle(t.cards.map((_,i)=>i)), i = 0;
+  const draw = () => {
+    const c = t.cards[order[i]];
+    app.innerHTML = `<div class="panel"><h2>${t.em} ${esc(t.name)} – Lernkarten</h2>
+      <div class="bar"><i style="width:${(i+1)/order.length*100}%"></i></div>
+      <div class="flip" id="fl"><div class="in"><div class="face f">${esc(c[0])}</div><div class="face b">${esc(c[1])}</div></div></div>
+      <p class="hint">Tippe auf die Karte zum Umdrehen · Karte ${i+1} von ${order.length}</p>
+      <div class="row"><button class="btn sec" id="pv" ${i===0?'disabled':''}>← Zurück</button>
+      <button class="btn" id="nx">${i===order.length-1?'Fertig ✓':'Weiter →'}</button></div></div>`;
+    $('#fl').onclick = () => $('#fl').classList.toggle('on');
+    $('#pv').onclick = () => { i--; draw(); };
+    $('#nx').onclick = () => { if (i===order.length-1) topic(t.id); else { i++; draw(); } };
+  };
+  draw();
+}
+
+function quiz(qs, title, key){
+  $('#homeBtn').style.display = '';
+  let i = 0, score = 0; const wrong = [];
+  const next = (pts, q) => {
+    score += pts; if (pts < 1) wrong.push(q);
+    i++; i < qs.length ? show() : finish();
+  };
+  const show = () => {
+    const q = qs[i];
+    app.innerHTML = `<div class="panel"><div class="bar"><i style="width:${i/qs.length*100}%"></i></div>
+      <div class="hint" style="text-align:left">${esc(title)} · Frage ${i+1} von ${qs.length}</div>
+      <div class="q">${esc(q.q)}</div><div id="body"></div><div id="fb"></div><div id="ctl"></div></div>`;
+    ({mc:renderMC, order:renderOrder, match:renderMatch})[q.t](q, pts => nextBtn(pts, q));
+  };
+  const feedback = (ok, text) => { $('#fb').innerHTML = `<div class="fb ${ok?'ok':'bad'}">${ok?'✅ Richtig!':'❌ Leider nicht ganz.'} ${esc(text||'')}</div>`; };
+  const nextBtn = (pts, q) => {
+    const ok = pts >= 1;
+    feedback(ok, q.e);
+    $('#ctl').innerHTML = `<div class="row"><button class="btn" id="nx">${i===qs.length-1?'Ergebnis ansehen':'Weiter →'}</button></div>`;
+    $('#nx').onclick = () => next(pts, q);
+    $('#nx').focus();
+  };
+
+  function renderMC(q, done){
+    const opts = shuffle(q.o.map((t,k)=>({t,ok:k===q.a})));
+    $('#body').innerHTML = opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o.t)}</button>`).join('');
+    $('#body').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const o = opts[+b.dataset.k];
+      $('#body').querySelectorAll('.opt').forEach((x,k) => { x.disabled = true; if (opts[k].ok) x.classList.add('ok'); });
+      if (!o.ok) b.classList.add('bad');
+      done(o.ok ? 1 : 0);
+    });
+  }
+
+  function renderOrder(q, done){
+    const items = shuffle(q.items.map((t,k)=>({t,k}))); let step = 0, mistakes = 0;
+    const draw = () => {
+      $('#body').innerHTML = `<ol class="seq">${q.items.slice(0,step).map((t,k)=>`<li><span>${k+1}.</span>${esc(t)}</li>`).join('')}</ol>
+        <div class="hint" style="text-align:left">${step<q.items.length?'Was kommt als Nächstes?':''}</div>
+        ${items.filter(x=>x.k>=step).map(x=>`<button class="opt" data-k="${x.k}">${esc(x.t)}</button>`).join('')}`;
+      $('#body').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+        if (+b.dataset.k === step){ step++; if (step===q.items.length){ draw(); done(mistakes?0.5:1); } else draw(); }
+        else { mistakes++; b.classList.add('bad','shake'); setTimeout(()=>b.classList.remove('bad','shake'),400); }
+      });
+    };
+    draw();
+  }
+
+  function renderMatch(q, done){
+    const rights = [...new Set(q.pairs.map(p=>p[1]))]; const pick = {};
+    const draw = (checked) => {
+      $('#body').innerHTML = q.pairs.map((p,r)=>`<div class="mrow"><div class="l">${esc(p[0])}</div><div class="row" style="margin:0">
+        ${shuffleOpts[r].map(o=>{
+          let cls = pick[r]===o ? 'sel' : '';
+          if (checked){ if (o===p[1]) cls = 'ok'; else if (pick[r]===o) cls = 'bad'; }
+          return `<button class="chip ${cls}" data-r="${r}" data-o="${esc(o)}" ${checked?'disabled':''}>${esc(o)}</button>`;}).join('')}</div></div>`).join('')
+        + (checked ? '' : `<div class="row"><button class="btn" id="chk" ${Object.keys(pick).length<q.pairs.length?'disabled':''}>Prüfen</button></div>`);
+      if (checked) return;
+      $('#body').querySelectorAll('.chip').forEach(b => b.onclick = () => { pick[+b.dataset.r] = b.dataset.o; draw(false); });
+      const c = $('#chk'); if (c) c.onclick = () => {
+        const good = q.pairs.filter((p,r)=>pick[r]===p[1]).length;
+        draw(true); done(good/q.pairs.length);
+      };
+    };
+    const shuffleOpts = q.pairs.map(()=>shuffle(rights));
+    draw(false);
+  }
+
+  const finish = () => {
+    const p = score/qs.length, s = starsFor(p);
+    if ((store[key]||0) <= s) { store[key] = s; save(); }
+    const msg = s===3?'Super! Du bist ein Wasser-Profi! 🏆':s===2?'Sehr gut! Fast alles gewusst! 👍':s===1?'Gut gemacht – übe noch ein bisschen!':'Nicht schlimm – schau dir die Lernkarten an und versuche es nochmal!';
+    app.innerHTML = `<div class="panel"><div class="big">${['😅','🙂','😀','🎉'][s]}</div>
+      <h2 style="text-align:center">${Math.round(score*10)/10} von ${qs.length} Punkten</h2>
+      <div class="stars" style="text-align:center;font-size:2rem">${starStr(s)}</div>
+      <p style="text-align:center">${msg}</p>
+      ${wrong.length?`<h2 style="font-size:1.05rem">Das solltest du nochmal üben:</h2><ul class="wrong">${wrong.map(q=>`<li>${esc(q.q)}</li>`).join('')}</ul>`:''}
+      <div class="row" style="justify-content:center"><button class="btn" id="again">🔁 Nochmal</button><button class="btn sec" id="hm">⌂ Zur Startseite</button></div></div>`;
+    $('#again').onclick = () => { if (key==='all') { home(); $('#mix').click(); } else quiz(shuffle(qs), title, key); };
+    $('#hm').onclick = home;
+  };
+  show();
+}
+
+home();
+</script>
+</body>
+</html>
