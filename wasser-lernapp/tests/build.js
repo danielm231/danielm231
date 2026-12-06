@@ -52,13 +52,15 @@ h1{font-size:19pt;margin:0 0 2mm;border-bottom:2px solid #000;padding-bottom:2mm
 .tf{display:flex;justify-content:space-between;gap:4mm;border-bottom:1px dotted #888;padding:1.2mm 0}.tfb{white-space:nowrap}
 table{width:100%;border-collapse:collapse}th,td{border:1.5px solid #000;padding:2mm 3mm;text-align:left}td.w{height:9mm}
 .bank{border:1.5px dashed #000;padding:1.5mm 3mm;margin:1.5mm 0 2.5mm;text-align:center;font-weight:600}.ft{line-height:2}.gap{display:inline-block;min-width:32mm;border-bottom:1px solid #000}
-.sc{margin-top:4mm;text-align:right;font-weight:700}.red{color:#b00000}
+.ns{margin-top:3mm;font-size:10pt;text-align:center}.ns th,.ns td{padding:1.2mm 1mm;text-align:center}.ns th{background:#e8e8e8}.nt{margin-top:4mm;font-size:10.5pt}.sc{margin-top:4mm;text-align:right;font-weight:700}.red{color:#b00000}
 `;
+const G=[[1,.9],[2,.75],[3,.6],[4,.45],[5,.25],[6,0]];
+const scale=tot=>{const mins=G.map(([n,p])=>Math.ceil(p*tot-1e-9));return `<table class="ns"><tr><th>Note</th>${G.map(g=>`<th>${g[0]}</th>`).join('')}</tr><tr><td>Punkte</td>${G.map(([n],i)=>`<td>${i===0?tot+' – '+mins[0]:i===5?(mins[4]-1)+' – 0':(mins[i-1]-1)+' – '+mins[i]}</td>`).join('')}</tr></table><div class="nt">Note: ________ &nbsp;&nbsp;&nbsp; Unterschrift Eltern: ____________________</div>`;};
 const render=(sol)=>`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Wasser – ${sol?'Lösungen':'Tests'} (HSU 4. Klasse)</title><style>${css}</style></head><body>`+
 TESTS.map(t=>{const tot=t.tasks.reduce((s,x)=>s+x.pts,0);return `<section class="page"><h1>${t.name}${sol?' – <span class="red">LÖSUNG</span>':''}<small>Thema Wasser (HSU 4. Klasse): ${t.sub}</small></h1>
 ${sol?'':'<div class="hd"><span>Name:</span><span>Datum:</span><span class="p">Punkte: &nbsp;&nbsp;&nbsp;/ '+tot+'</span></div>'}
 ${t.tasks.map((x,i)=>`<div class="task"><div class="th"><span>Aufgabe ${i+1}</span><span>${x.pts} P.</span></div>${x.h(sol)}</div>`).join('')}
-<div class="sc">${sol?'Gesamt: '+tot+' Punkte':'Viel Erfolg! 💧'}</div></section>`;}).join('')+`</body></html>`;
+<div class="sc">${sol?'Gesamt: '+tot+' Punkte':'Viel Erfolg! 💧'}</div>${scale(tot)}</section>`;}).join('')+`</body></html>`;
 const out=path.join(__dirname);
 fs.writeFileSync(path.join(out,'tests.html'),render(false));
 fs.writeFileSync(path.join(out,'loesungen.html'),render(true));
