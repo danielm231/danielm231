@@ -60,6 +60,9 @@
         <div class="row"><a class="btn" href="#${t.id}">📖 Lernen</a><a class="btn alt" href="#${t.id}-ueben">✏️ Üben</a>
         <div class="bar" title="${p.done}/${p.total}"><i style="width:${p.pct}%"></i></div><small>${p.done}/${p.total}</small></div></div>`;
     });
+    if ((M.exams || []).length) {
+      html += `<h2 class="chapter">Zum Ausdrucken</h2><div class="topic-card"><h3>📄 Schulaufgaben</h3><p>Übungs-Schulaufgaben (45 Minuten, 30 BE) als PDF – mit Lösungen zum Kontrollieren.</p><div class="row"><a class="btn" href="#schulaufgaben">Schulaufgaben öffnen</a></div></div>`;
+    }
     html += '<div class="footer-actions"><button class="btn ghost" id="reset" type="button">Fortschritt zurücksetzen</button></div>';
     root.innerHTML = html;
     const rb = document.getElementById('reset'); let armed = false;
@@ -103,10 +106,26 @@
     c.append(nav);
   }
 
+  function examsPage() {
+    crumb.textContent = 'Schulaufgaben';
+    const ex = M.exams || [];
+    const sols = [...new Map(ex.map((e) => [e.solution, e])).values()];
+    root.innerHTML = `<h1 style="margin-bottom:.3em">📄 Schulaufgaben</h1>
+      <p>Wähle eine Schulaufgabe aus. Das PDF öffnet sich in einem neuen Tab. Zum Ausdrucken nutzt du dort die Druckfunktion des Browsers (am iPad: <b>Teilen → Drucken</b>). <b>BE</b> = Bewertungseinheiten (Punkte).</p>
+      ${ex.map((e) => `<div class="topic-card"><h3>${e.title}</h3><p>4 Seiten · 45 Minuten · 30 BE · Zehnerpotenzen, Parallelverschiebung, Vektoren</p><a class="btn" href="${e.file}" target="_blank" rel="noopener">📄 Aufgaben öffnen / drucken</a></div>`).join('')}
+      <h2 class="chapter">Lösungen</h2>
+      <div class="topic-card" id="solbox"><p>Erst selbst lösen, dann kontrollieren! Die Lösungen sind ausgeblendet.</p><button class="btn ghost" id="showsol" type="button">Lösungen einblenden</button></div>`;
+    document.getElementById('showsol').onclick = () => {
+      document.getElementById('solbox').innerHTML = sols.map((e) => `<p><a class="btn alt" href="${e.solution}" target="_blank" rel="noopener">✅ ${e.solutionLabel} (PDF)</a></p>`).join('');
+    };
+    root.insertAdjacentHTML('beforeend', '<p style="margin-top:20px"><a class="btn ghost" href="#home">← Zur Startseite</a></p>');
+  }
+
   function route() {
     const h = decodeURIComponent(location.hash.replace(/^#/, ''));
     window.scrollTo(0, 0);
     if (!h || h === 'home') return home();
+    if (h === 'schulaufgaben') return examsPage();
     const practice = h.endsWith('-ueben');
     const id = practice ? h.slice(0, -6) : h;
     const t = M.topics.find((x) => x.id === id);
